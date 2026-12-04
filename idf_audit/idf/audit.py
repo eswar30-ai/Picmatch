@@ -17,7 +17,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Callable
 
-from idf import checks, evidence, fingerprints, location, settings
+from idf import checks, evidence, fingerprints, geocode, location, settings, stamp, webcheck
 from idf.ocr import ModelDidNotAnswer
 from idf.package import Evidence, Package
 
@@ -82,7 +82,8 @@ def authenticity_on() -> bool:
 
 
 def file_verdict(read: dict[str, Any], finding: dict[str, Any] | None,
-                 same_as: list[str] | None = None, reused_from: str | None = None) -> tuple[str, str, int]:
+                 same_as: list[str] | None = None, reused_from: str | None = None,
+                 online: dict[str, Any] | None = None) -> tuple[str, str, int]:
     """One file's `ai_status`, `ai_note` and the score behind the status, for
     IDF's evidence record: what the file shows and, for a photo whose position
     is checked, where it was taken, together. The worse of the two decides: the
@@ -107,6 +108,12 @@ def file_verdict(read: dict[str, Any], finding: dict[str, Any] | None,
         status = checks.worst([status, "changes_required"])
         note = f"The same file was also uploaded for {', '.join(same_as)}. {note}"
         score = min(score, 50)
+    if online and online.get("status") == "rejected":
+        status, score = "rejected", min(score, online["score"])
+        note = f"Found on the web: {online['details']}. {note}"
+    elif online and online.get("status") == "changes_required":
+        status, score = checks.worst([status, "changes_required"]), min(score, online["score"])
+        note = f"Found on the web: {online['details']}. {note}"
     if reused_from:
         status, score = "rejected", min(score, 10)
         note = f"The same photo was already submitted by {reused_from}. {note}"
@@ -135,6 +142,33 @@ def unreadable(item: Evidence, exc: BaseException) -> dict[str, Any]:
             "description": "", "text": [], "parsed": False, "model_answer": None}
 
 
+def locate(package: Package, files: dict[int, Path], reads: dict[int, dict[str, Any]],
+           site: tuple[float, float] | None) -> dict[int, dict[str, Any] | None]:
+    """Each photo's location finding, once every file is read: a photo's GPS
+    stamp is compared with the application's other photos, so all of them
+    must be read first. A stamp's printed address is checked with Google only
+    for a photo whose location is judged (`requires_gps`)."""
+    exifs = {e.id: location.exif_of(files[e.id]) for e in package.photos}
+    stamps = {e.id: reads[e.id].get("stamp") for e in package.photos}
+    positions: dict[int, tuple[float, float]] = {}
+    for e in package.photos:
+        if exifs[e.id].get("latitude") is not None and exifs[e.id].get("longitude") is not None:
+            positions[e.id] = (exifs[e.id]["latitude"], exifs[e.id]["longitude"])
+        elif location.stamp_position(stamps[e.id]):
+            positions[e.id] = location.stamp_position(stamps[e.id])
+    findings: dict[int, dict[str, Any] | None] = {e.id: None for e in package.evidence}
+    for e in package.photos:
+        found = stamps[e.id]
+        if found and e.requires_gps and location.stamp_position(found) and found.get("address"):
+            found = {**found, "address_check": stamp.check_address(found, geocode.reverse(found["latitude"],
+                                                                                         found["longitude"]))}
+        elif found and e.requires_gps:
+            found = {**found, "address_check": stamp.check_address(found, None)} if found.get("confirmed") else found
+        findings[e.id] = location.check(e, exifs[e.id], peers=package.photos, site=site,
+                                        site_source=package.site_source, stamp=found, positions=positions)
+    return findings
+
+
 def run(package: Package, files: dict[int, Path], *, read_photo: Reader = evidence.read_photo,
         read_document: Reader = evidence.read_document) -> dict[str, Any]:
     files = {eid: Path(path).resolve() for eid, path in files.items()}   # full paths, whatever folder the caller ran from
@@ -155,7 +189,6 @@ def run(package: Package, files: dict[int, Path], *, read_photo: Reader = eviden
     reused_records: dict[int, dict[str, Any]] = {}
     reused: dict[int, str] = {}
     reads: dict[int, dict[str, Any]] = {}
-    findings: dict[int, dict[str, Any] | None] = {}
     # The text of every file is read in order by one worker (CPU), so the next
     # file's text is ready while the model (GPU) judges this one: the audit
     # takes the model's time plus one file's OCR, not both added up per file.
@@ -184,17 +217,16 @@ def run(package: Package, files: dict[int, Path], *, read_photo: Reader = eviden
                       file=sys.stderr, flush=True)
                 traceback.print_exc()
                 reads[item.id] = unreadable(item, exc)
-            findings[item.id] = (location.check(item, location.exif_of(path), peers=package.photos,
-                                                site=site, site_source=package.site_source)
-                                 if item.kind == "photo" else None)
     finally:
         ahead.shutdown(wait=False, cancel_futures=True)     # a failed audit does not wait for text it will not use
+    findings = locate(package, files, reads, site)
+    online = webcheck.check_photos(package, files)          # {} unless WEB_PHOTO_CHECK is on
     same = same_files(files)
 
     if package.target_type == "certification":
-        result_checks = checks.certification_checks(package, reads, findings, same, reused)
+        result_checks = checks.certification_checks(package, reads, findings, same, reused, online)
     else:
-        result_checks = checks.program_checks(package, reads, same, reused)
+        result_checks = checks.program_checks(package, reads, same, reused, online)
     # IDF gets only approved or rejected: every `changes_required` - checks, files,
     # their locations - is decided by its own score here, after the checks ran.
     comments = comments_for(package, result_checks, reads)
@@ -206,7 +238,7 @@ def run(package: Package, files: dict[int, Path], *, read_photo: Reader = eviden
         status, score = checks.evidence_status(read)
         twins = [e for e in package.evidence if e.id in same.get(item.id, [])]
         ai_status, ai_note, file_score = file_verdict(read, findings.get(item.id), [checks.label(e) for e in twins],
-                                                      reused.get(item.id))
+                                                      reused.get(item.id), online.get(item.id))
         finding = findings.get(item.id)
         if finding:
             finding = {**finding, "status": checks.decide(finding["status"], finding["score"])}
@@ -217,7 +249,7 @@ def run(package: Package, files: dict[int, Path], *, read_photo: Reader = eviden
                       "status": checks.decide(status, score), "score": score, "shows": read["shows"],
                       "confidence": read["confidence"], "reason": read["reason"],
                       "description": read["description"], "text": read["text"],
-                      "location": finding})
+                      "stamp": read.get("stamp"), "location": finding, "online": online.get(item.id)})
     return {
         "target_type": package.target_type, package.id_key: package.target_id, "number": package.number,
         "status": final["status"], "score": final["score"],
@@ -240,5 +272,5 @@ def callback_body(result: dict[str, Any]) -> dict[str, Any]:
 
 def answer_body(result: dict[str, Any]) -> dict[str, Any]:
     """What our own GET returns: the callback body plus the per-file detail;
-    never the model's raw answers, which stay server-side."""
-    return {key: value for key, value in result.items() if key != "model_answers"}
+    never the model's raw answers or what the audit cost, which stay server-side."""
+    return {key: value for key, value in result.items() if key not in ("model_answers", "usage")}

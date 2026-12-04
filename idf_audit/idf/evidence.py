@@ -5,6 +5,10 @@ text can never carry words the model invented - the same rule as
 `core/scene.py`), then one call to the vision model with the claim and asks:
 does the photo show this? `yes`, `no` or `unsure`, with a reason.
 
+A GPS camera stamp printed on the photo is copied by the same call and checked
+against the OCR text (`stamp.read`): the place and time it prints, for the
+location check when the file carries no GPS of its own.
+
 A document (a policy PDF): its own text, or OCR of its first pages when it
 carries none, then one text-only call with the same question.
 
@@ -23,7 +27,7 @@ from typing import Any
 
 import requests
 
-from idf import settings
+from idf import settings, stamp
 from idf.ocr import ModelDidNotAnswer, page_text, pdf_text
 from idf.helpers import _as_json, _confidence, _photo_for_model, reconcile
 
@@ -54,13 +58,18 @@ def photo_prompt(claim: str, ocr_lines: list[str]) -> str:
         "cannot be told from this photo.\n"
         "Then describe in one or two sentences what the photo shows. Say what people are doing, "
         "never who they are. List the words printed in the photo exactly as spelled; an empty list "
-        "when there are none.\n\n"
+        "when there are none.\n"
+        "If a GPS or location stamp is printed on the photo (a box from a GPS camera app with a latitude "
+        "and longitude, an address, a date and time), copy its parts exactly as printed; otherwise give "
+        "null for stamp.\n\n"
         "Answer in this shape:\n"
         '{"shows": "<yes, no or unsure>",\n'
         ' "confidence": <a number from 0 to 1>,\n'
         ' "reason": "<one sentence: what in the photo decides it>",\n'
         ' "description": "<one or two sentences>",\n'
-        ' "text_seen": ["<words printed in the photo>"]}'
+        ' "text_seen": ["<words printed in the photo>"],\n'
+        ' "stamp": null or {"latitude": "<as printed>", "longitude": "<as printed>", '
+        '"address": "<as printed>", "date_time": "<as printed>"}}'
     )
 
 
@@ -91,7 +100,7 @@ def parse(raw: str) -> dict[str, Any]:
     data = _as_json(raw)
     if data is None:
         return {"shows": "unsure", "confidence": 0.0, "reason": "", "description": "", "text_seen": [],
-                "parsed": False}
+                "stamp": None, "parsed": False}
     shows = str(data.get("shows") or "").strip().lower()
     seen = data.get("text_seen") or []
     if isinstance(seen, str):
@@ -102,12 +111,20 @@ def parse(raw: str) -> dict[str, Any]:
         "reason": str(data.get("reason") or "").strip(),
         "description": str(data.get("description") or "").strip(),
         "text_seen": [str(s).strip() for s in seen if str(s).strip()],
+        "stamp": data.get("stamp") if isinstance(data.get("stamp"), dict) else None,
         "parsed": True,
     }
 
 
 def ask(prompt: str, image: Path | None = None) -> str:
-    """One model call; the message, or `ModelDidNotAnswer`."""
+    """One model call; the message, or `ModelDidNotAnswer`. Claude when
+    AI_PROVIDER=anthropic, else Ollama."""
+    from idf.ocr import provider
+
+    if provider() == "anthropic":
+        from idf import claude
+
+        return claude.ask(prompt, image)
     base = settings.value("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
     model = settings.value("OLLAMA_MODEL", "qwen2.5vl:7b")
     timeout = settings.number("OLLAMA_TIMEOUT", 300)
@@ -151,6 +168,7 @@ def read_photo(path: Path, claim: str, ocr_lines: list[str] | None = None) -> di
         "shows": parsed["shows"], "confidence": parsed["confidence"],
         "reason": parsed["reason"], "description": parsed["description"],
         "text": reconcile(ocr_lines, parsed["text_seen"]),
+        "stamp": stamp.read(parsed["stamp"], ocr_lines),
         "parsed": parsed["parsed"], "model_answer": answer,
     }
 

@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from idf import settings
+from idf import settings, usage
 
 JOBS: dict[str, dict[str, Any]] = {}
 JOBS_LOCK = threading.Lock()
@@ -106,9 +106,8 @@ def enqueue(job_id: str, folder: Path, files: int, caller: str | None = None) ->
 
 
 def run_job(job_id: str, folder: Path) -> None:
-    from idf import callback, ocr
-    from idf.audit import callback_body, run
-    from idf.package import parse
+    """One audit, start to finish. Its Claude calls are counted on a Meter and,
+    when there were any, logged to var/usage.jsonl - a failed audit's too."""
 
     def mark(**fields):
         with JOBS_LOCK:
@@ -117,17 +116,40 @@ def run_job(job_id: str, folder: Path) -> None:
         persist(snapshot)
 
     mark(state="PROCESSING", started_at=time.time())
+    with usage.metered() as meter:
+        try:
+            _run_metered(job_id, folder, mark, meter)
+        finally:
+            if meter.used:
+                with JOBS_LOCK:
+                    state = JOBS[job_id]["state"]
+                try:
+                    usage.log(job_id, state, meter)
+                except OSError as exc:
+                    print(f"audit {job_id}: its cost could not be logged: {exc}", file=sys.stderr, flush=True)
+
+
+def _run_metered(job_id: str, folder: Path, mark, meter: usage.Meter) -> None:
+    from idf import callback, ocr
+    from idf.audit import callback_body, run
+    from idf.package import parse
+
     try:
         package = parse(json.loads((folder / "package.json").read_text(encoding="utf-8")))
         health = ocr.vlm_health()
         if not (health.get("up") and health.get("model_present")):
+            fix = ("Check ANTHROPIC_API_KEY and ANTHROPIC_MODEL in .env" if health.get("provider") == "anthropic"
+                   else f"Start Ollama with {health.get('model')}")
             raise ocr.ModelDidNotAnswer(
                 f"{health.get('reason') or 'The vision model is unavailable'} - this audit was not "
-                f"run. Start Ollama with {health.get('model')}, then submit it again.")
+                f"run. {fix}, then submit it again.")
+        if health.get("provider") == "anthropic":
+            usage.check_budget()
         mark(message=f"Judging {len(package.evidence)} evidence file(s)")
         files = audit_files(folder)
         result = run(package, files)
-        result["vlm"] = {"model": health.get("model")}
+        result["vlm"] = {"provider": health.get("provider"), "model": health.get("model")}
+        result["usage"] = meter.summary()
         target = settings.AUDITS / f"{job_id}.json"
         target.write_text(json.dumps(result, ensure_ascii=False, default=str), encoding="utf-8")
         # Paused with the authenticity checks (audit.py): no photo is remembered for
@@ -142,8 +164,9 @@ def run_job(job_id: str, folder: Path) -> None:
              message=f"{result['status'].replace('_', ' ')}, score {result['score']}: {result['comments']}")
         with JOBS_LOCK:
             took = JOBS[job_id]["finished_at"] - JOBS[job_id]["started_at"]
+        cost = f", {meter.calls} Claude call(s), ${meter.cost_usd:.4f}" if meter.calls else ""
         print(f"audit {job_id} {package.id_key}={package.target_id}: {result['status']} {result['score']} "
-              f"in {took:.1f}s ({len(package.evidence)} file(s))", flush=True)
+              f"in {took:.1f}s ({len(package.evidence)} file(s){cost})", flush=True)
     except Exception as exc:                                    # noqa: BLE001
         traceback.print_exc()
         mark(state="FAILED", finished_at=time.time(), message=f"{type(exc).__name__}: {exc}")

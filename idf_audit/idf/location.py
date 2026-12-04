@@ -54,6 +54,10 @@ GEOCODED_RADIUS_M = settings.number("GEOCODED_RADIUS_M", 3000)
 #: A phone less sure of its position than this, in metres, has not placed the photo.
 MAX_ACCURACY_M = settings.number("MAX_GPS_ACCURACY_M", 100)
 
+#: A GPS stamp is text drawn on the photo, which can be edited: a place shown by
+#: one scores at most this, below the file's own GPS (95).
+STAMP_SCORE = 80
+
 _GPS_IFD = 0x8825
 _EXIF_IFD = 0x8769
 _DATE_ORIGINAL = 36867
@@ -137,9 +141,19 @@ def _camera(evidence: Evidence, peers: Sequence[Evidence]) -> dict[str, Any]:
                        f"this application (evidence {far.id}), not one site"}
 
 
-def against_site(evidence: Evidence, exif: dict[str, Any], site: tuple[float, float], source: str = "pin") -> dict[str, Any]:
+def stamp_position(found: dict[str, Any] | None) -> tuple[float, float] | None:
+    """A GPS stamp's position, when its coordinates were confirmed by OCR (see stamp.read)."""
+    if not found or not found.get("confirmed") or found.get("latitude") is None or found.get("longitude") is None:
+        return None
+    return float(found["latitude"]), float(found["longitude"])
+
+
+def against_site(evidence: Evidence, exif: dict[str, Any], site: tuple[float, float], source: str = "pin",
+                 stamped: tuple[float, float] | None = None) -> dict[str, Any]:
     """Was the photo taken at the institution? `status`, `score`, `details` and
-    `distance_m` (None when there was no position to measure)."""
+    `distance_m` (None when there was no position to measure). `stamped` is a
+    GPS stamp's position, used only when there is no better one, and never
+    scored above STAMP_SCORE."""
     if evidence.mock_location:
         return {"status": "rejected", "score": 5, "distance_m": None,
                 "details": "the phone reported a fake-GPS (mock) position for this photo"}
@@ -147,6 +161,8 @@ def against_site(evidence: Evidence, exif: dict[str, Any], site: tuple[float, fl
         position, whose = (exif["latitude"], exif["longitude"]), "the file's GPS"
     elif evidence.source == "camera" and evidence.latitude is not None and evidence.longitude is not None:
         position, whose = (evidence.latitude, evidence.longitude), "the position the app recorded as it was taken"
+    elif stamped is not None:
+        position, whose = stamped, "the GPS stamp printed on the photo"
     else:
         why = ("a photo picked from the gallery, without GPS in the file" if evidence.source == "upload"
                else "no GPS in the file and no position recorded by the app's camera")
@@ -165,6 +181,8 @@ def against_site(evidence: Evidence, exif: dict[str, Any], site: tuple[float, fl
                "details": f"{where}: outside the {radius} m around it" + (", which is only approximate" if geocoded else "")}
     else:
         out = {"status": "rejected", "score": 10, "details": f"{where}: not taken at the institution"}
+    if whose.startswith("the GPS stamp") and out["status"] == "approved":
+        out["score"] = min(out["score"], STAMP_SCORE)
     if evidence.gps_accuracy_m is not None and evidence.gps_accuracy_m > MAX_ACCURACY_M and out["status"] == "approved":
         out.update(status="changes_required", score=60,
                    details=f"{out['details']}, but the phone placed itself only to within {round(evidence.gps_accuracy_m)} m")
@@ -177,7 +195,9 @@ def _worse(a: str, b: str) -> str:
 
 
 def check(evidence: Evidence, exif: dict[str, Any], peers: Sequence[Evidence] = (),
-          site: tuple[float, float] | None = None, site_source: str = "") -> dict[str, Any] | None:
+          site: tuple[float, float] | None = None, site_source: str = "",
+          stamp: dict[str, Any] | None = None,
+          positions: dict[int, tuple[float, float]] | None = None) -> dict[str, Any] | None:
     """The finding for one photo, or None when no location is required of it.
     `peers` are the application's other photos, for a camera photo without EXIF.
     `site`, when given, is the institution's own position (see `against_site`):
@@ -191,6 +211,14 @@ def check(evidence: Evidence, exif: dict[str, Any], peers: Sequence[Evidence] = 
                                 camera photo away from the others, or the file's time after
                                 submission or more than MAX_AGE_DAYS before it
               rejected          the file's GPS is more than FAR_M from the declared position
+
+    `stamp` is the GPS camera stamp printed on the photo (stamp.read, with
+    `address_check` from stamp.check_address when it was asked). Its position
+    stands in for the file's GPS only when the file has none, at a lower score
+    (STAMP_SCORE); its printed address must agree with its coordinates, and it
+    must be where the application's other photos were (`positions`: each
+    photo's own GPS or confirmed stamp, by evidence id). Its time stands in for
+    the file's time the same way.
     """
     declared = evidence.latitude is not None and evidence.longitude is not None
     in_file = exif.get("latitude") is not None and exif.get("longitude") is not None
@@ -198,10 +226,17 @@ def check(evidence: Evidence, exif: dict[str, Any], peers: Sequence[Evidence] = 
     # it mandatory. Until then it is set aside (the owner, 2026-11-14).
     if not evidence.requires_gps:
         return None
+    printed = stamp_position(stamp)
+    stamped = printed if not in_file else None
     finding: dict[str, Any] = {"declared": [evidence.latitude, evidence.longitude] if declared else None,
                                "in_file": [exif.get("latitude"), exif.get("longitude")] if in_file else None,
                                "distance_m": None, "taken_at": exif.get("taken_at"),
                                "captured_at": evidence.captured_at, "source": evidence.source or None}
+    if stamp:
+        finding["stamp"] = {k: stamp.get(k) for k in ("latitude", "longitude", "confirmed", "address",
+                                                       "printed_time", "taken_at")}
+        if stamp.get("address_check"):
+            finding["stamp"]["address_check"] = stamp["address_check"]
     if declared and in_file:
         d = distance_m(evidence.latitude, evidence.longitude, exif["latitude"], exif["longitude"])
         finding["distance_m"] = round(d)
@@ -214,17 +249,38 @@ def check(evidence: Evidence, exif: dict[str, Any], peers: Sequence[Evidence] = 
             finding.update(status="rejected", score=10, details=f"{where}: not the declared place")
     elif declared and evidence.source == "camera":
         finding.update(_camera(evidence, peers))
+    elif declared and stamped:
+        d = distance_m(evidence.latitude, evidence.longitude, stamped[0], stamped[1])
+        finding["distance_m"] = round(d)
+        where = f"the GPS stamp printed on the photo is {round(d)} m from the declared position"
+        if d <= NEAR_M:
+            finding.update(status="approved", score=STAMP_SCORE, details=f"{where}: they agree")
+        elif d <= FAR_M:
+            finding.update(status="changes_required", score=55, details=f"{where}: close, not the same place")
+        else:
+            finding.update(status="rejected", score=15, details=f"{where}: not the declared place")
     elif declared:
         finding.update(status="changes_required", score=40,
                        details="the file carries no GPS data, so the declared position cannot be checked")
     elif in_file:
         finding.update(status="changes_required", score=50,
                        details="the file carries GPS data but the package declares no position to compare")
+    elif stamped:
+        finding.update(status="changes_required", score=50,
+                       details="the GPS stamp printed on the photo gives a position, but the package declares "
+                               "none to compare")
     else:
         finding.update(status="changes_required", score=30,
                        details="no position in the file and none declared")
+    if stamped:
+        _judge_stamp(finding, evidence, stamp or {}, stamped, positions or {})
+    elif in_file and printed:
+        d = distance_m(exif["latitude"], exif["longitude"], printed[0], printed[1])
+        if d > FAR_M:
+            finding["details"] += f"; the GPS stamp printed on it is {round(d)} m from the file's own GPS"
+            finding.update(status=_worse(finding["status"], "changes_required"), score=min(finding["score"], 40))
     if site is not None:
-        at = against_site(evidence, exif, site, site_source)
+        at = against_site(evidence, exif, site, site_source, stamped=stamped)
         finding["site"] = {"position": list(site), "source": site_source, "distance_m": at["distance_m"]}
         if finding["status"] == "approved":
             finding.update(status=at["status"], score=at["score"], details=at["details"])
@@ -233,22 +289,47 @@ def check(evidence: Evidence, exif: dict[str, Any], peers: Sequence[Evidence] = 
                            details=f"{at['details']}; {finding['details']}")
 
     taken, submitted = parse_time(exif.get("taken_at")), parse_time(evidence.captured_at)
+    whose_time = "the file"
+    if taken is None and stamp and stamp.get("taken_at"):
+        taken, whose_time = parse_time(stamp["taken_at"]), "the GPS stamp"
     if taken and submitted:
         hours = (submitted - taken).total_seconds() / 3600
         finding["days_before_submission"] = round(hours / 24, 1)
         if hours < -ZONE_HOURS:
-            finding["details"] += (f"; the file says it was taken {taken:%Y-%m-%d %H:%M}, "
+            finding["details"] += (f"; {whose_time} says it was taken {taken:%Y-%m-%d %H:%M}, "
                                    f"after the evidence was submitted ({submitted:%Y-%m-%d %H:%M})")
             if finding["status"] == "approved":
                 finding.update(status="changes_required", score=min(finding["score"], 50))
         elif hours > MAX_AGE_DAYS * 24:
-            finding["details"] += (f"; taken {taken:%Y-%m-%d}, {round(hours / 24)} days before submission: "
+            finding["details"] += (f"; taken {taken:%Y-%m-%d} ({whose_time}), {round(hours / 24)} days before submission: "
                                    f"older than {MAX_AGE_DAYS} days")
             if finding["status"] == "approved":
                 finding.update(status="changes_required", score=min(finding["score"], 60))
         else:
-            finding["details"] += f"; taken {max(0, round(hours / 24))} day(s) before submission"
+            finding["details"] += f"; taken {max(0, round(hours / 24))} day(s) before submission ({whose_time})"
     else:
         finding["details"] += "; time not compared (" + (
             "the file carries no time" if not taken else "no submission time") + ")"
     return finding
+
+
+def _judge_stamp(finding: dict[str, Any], evidence: Evidence, found: dict[str, Any],
+                 stamped: tuple[float, float], positions: dict[int, tuple[float, float]]) -> None:
+    """What makes a GPS stamp less believable: a printed address that is not
+    where its coordinates are, or a place far from the application's other photos."""
+    def worse(score: int, detail: str) -> None:
+        finding.update(status=_worse(finding["status"], "changes_required"), score=min(finding["score"], score))
+        finding["details"] += f"; {detail}"
+
+    address = found.get("address_check") or {}
+    if address.get("matches") is False:
+        worse(40, address["details"])
+    elif address.get("details"):
+        finding["details"] += f"; {address['details']}"
+    others = [(eid, distance_m(stamped[0], stamped[1], p[0], p[1]))
+              for eid, p in positions.items() if eid != evidence.id]
+    if others:
+        far, metres = max(others, key=lambda pair: pair[1])
+        if metres > SAME_SITE_M:
+            worse(40, f"the stamp is {round(metres)} m from another photo of this application (evidence {far}), "
+                      f"not one site")

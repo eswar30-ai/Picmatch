@@ -74,8 +74,17 @@ def pdf_text(path: Path, pages: int = 2) -> str:
         pdf.close()
 
 
+def provider() -> str:
+    """Which model judges the evidence: `anthropic` (Claude) or `ollama` (our own GPU, the default)."""
+    return "anthropic" if settings.value("AI_PROVIDER").strip().lower() == "anthropic" else "ollama"
+
+
 def vlm_health() -> dict[str, Any]:
-    """Is Ollama up, and does it have the model? Asked right before each audit."""
+    """Is the model up and available? Asked right before each audit."""
+    if provider() == "anthropic":
+        from idf import claude
+
+        return claude.health()
     base = settings.value("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
     model = settings.value("OLLAMA_MODEL", "qwen2.5vl:7b")
     try:
@@ -83,8 +92,8 @@ def vlm_health() -> dict[str, Any]:
         reply.raise_for_status()
         names = {m.get("name") for m in reply.json().get("models", [])}
     except Exception as exc:                                     # noqa: BLE001
-        return {"up": False, "model_present": False, "model": model, "base": base,
+        return {"provider": "ollama", "up": False, "model_present": False, "model": model, "base": base,
                 "reason": f"Ollama is not reachable at {base} ({type(exc).__name__})"}
     present = model in names or f"{model}:latest" in names
-    return {"up": True, "model_present": present, "model": model, "base": base,
+    return {"provider": "ollama", "up": True, "model_present": present, "model": model, "base": base,
             "reason": None if present else f"Ollama at {base} does not have {model} (ollama pull {model})"}

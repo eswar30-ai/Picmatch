@@ -184,7 +184,7 @@ def test_health_says_whether_the_model_is_up_without_a_key(client, monkeypatch):
     from idf.app import app
     monkeypatch.setattr(ocr, "vlm_health", lambda: {"up": True, "model_present": True, "model": "qwen2.5vl:7b"})
     body = TestClient(app).get("/api/health").json()
-    assert body == {"ollama": "up", "model": "qwen2.5vl:7b", "model_present": True,
+    assert body == {"provider": "ollama", "ollama": "up", "model": "qwen2.5vl:7b", "model_present": True,
                     "queue": {"QUEUED": 0, "PROCESSING": 0}}
 
 

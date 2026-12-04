@@ -59,15 +59,15 @@ def reconcile(ocr_lines: list[str], seen: list[str]) -> list[str]:
     return [by_letters.get(_letters(line), line) for line in ocr_lines]
 
 
-def _photo_for_model(path: Path) -> str:
-    """The photo upright, as base64 JPEG, at most MAX_SIDE pixels on a side."""
+def _photo_for_model(path: Path, max_side: int = MAX_SIDE) -> str:
+    """The photo upright, as base64 JPEG, at most `max_side` pixels on a side."""
     from PIL import Image, ImageOps
 
     with Image.open(path) as image:
         upright = ImageOps.exif_transpose(image) or image
         upright = upright.convert("RGB")
-        if max(upright.size) > MAX_SIDE:
-            upright.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
+        if max(upright.size) > max_side:
+            upright.thumbnail((max_side, max_side), Image.LANCZOS)
         buffer = io.BytesIO()
         upright.save(buffer, format="JPEG", quality=90)
     return base64.b64encode(buffer.getvalue()).decode("ascii")
