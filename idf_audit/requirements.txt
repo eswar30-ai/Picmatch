@@ -17,6 +17,8 @@ requests==2.34.2
 python-dotenv==1.2.4
 pillow==12.3.0
 pypdfium2==5.13.0
+# Claude (AI_PROVIDER=anthropic)
+anthropic==2.17.0
 
 rapidocr-onnxruntime==1.4.4
 onnxruntime==1.23.2

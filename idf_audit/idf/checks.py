@@ -94,16 +94,28 @@ def label(e: Evidence) -> str:
 
 def evidence_review(check_type: str, package: Package, reads: dict[int, dict[str, Any]],
                     what: str, same: dict[int, list[int]] | None = None,
-                    reused: dict[int, str] | None = None) -> dict[str, Any]:
+                    reused: dict[int, str] | None = None,
+                    online: dict[int, dict[str, Any]] | None = None) -> dict[str, Any]:
     """Does each file show what it was uploaded for? `what` names the claim in
     the details ("its requirement", "the program"). `same` maps an evidence id to
     the others whose file is identical: one picture is not evidence for two things.
     `reused` maps an evidence id to the other application that already submitted
     the same photo (fingerprints.py): someone else's photo is not evidence, so it
-    is rejected whatever it shows."""
+    is rejected whatever it shows. `online` maps an evidence id to its web
+    finding (webcheck.py): found on someone else's page, it is rejected the same
+    way; on the institution's own page, or only in part, it is at best
+    `changes_required`."""
     reused = reused or {}
-    verdicts = [(e, *(("rejected", 10) if e.id in reused else evidence_status(reads[e.id])))
-                for e in package.evidence if e.id in reads]
+    online = {eid: f for eid, f in (online or {}).items() if f.get("status") in ("rejected", "changes_required")}
+    copied = {eid for eid, f in online.items() if f["status"] == "rejected"}
+    verdicts = []
+    for e in package.evidence:
+        if e.id not in reads:
+            continue
+        status, score = ("rejected", 10) if e.id in reused or e.id in copied else evidence_status(reads[e.id])
+        if e.id in online and e.id not in copied:
+            status, score = worst([status, "changes_required"]), min(score, online[e.id]["score"])
+        verdicts.append((e, status, score))
     if not verdicts:
         return _check(check_type, "changes_required", 0, "no evidence file was read")
     shown = [e for e, s, _ in verdicts if s == "approved"]
@@ -115,8 +127,14 @@ def evidence_review(check_type: str, package: Package, reads: dict[int, dict[str
         if e.id in reused:
             parts.append(f"{label(e)} is a photo already submitted by {reused[e.id]}")
             continue
+        if e.id in copied:
+            parts.append(f"{label(e)}: {online[e.id]['details']}")
+            continue
         parts.append(f"{label(e)} does not: {read.get('reason') or 'the model saw something else'}")
     for e, read in unsure:
+        if e.id in online:
+            parts.append(f"{label(e)}: {online[e.id]['details']}")
+            continue
         parts.append(f"{label(e)} cannot be told: {read.get('reason') or 'no clear answer'}")
     score = sum(sc for _, _, sc in verdicts) / len(verdicts)
     status = worst([s for _, s, _ in verdicts])
@@ -311,8 +329,9 @@ def overall(checks: list[dict[str, Any]]) -> dict[str, Any]:
 def certification_checks(package: Package, reads: dict[int, dict[str, Any]],
                          findings: dict[int, dict[str, Any] | None],
                          same: dict[int, list[int]] | None = None,
-                         reused: dict[int, str] | None = None) -> list[dict[str, Any]]:
-    checks = [evidence_review("evidence_review", package, reads, "their requirement", same, reused),
+                         reused: dict[int, str] | None = None,
+                         online: dict[int, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    checks = [evidence_review("evidence_review", package, reads, "their requirement", same, reused, online),
               location_validation(package, findings),
               detail_evidence_match(package, reads)]
     return checks + [overall(checks)]
@@ -320,8 +339,9 @@ def certification_checks(package: Package, reads: dict[int, dict[str, Any]],
 
 def program_checks(package: Package, reads: dict[int, dict[str, Any]],
                    same: dict[int, list[int]] | None = None,
-                   reused: dict[int, str] | None = None) -> list[dict[str, Any]]:
-    checks = [evidence_review("supporting_materials", package, reads, "the program", same, reused),
+                   reused: dict[int, str] | None = None,
+                   online: dict[int, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    checks = [evidence_review("supporting_materials", package, reads, "the program", same, reused, online),
               content_review(package),
               program_details_match(package, reads)]
     return checks + [overall(checks)]

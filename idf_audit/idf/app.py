@@ -4,7 +4,8 @@
                                `file_<id>` per evidence item - or its path in the package,
                                and the file is fetched from IDF's server
     GET  /api/audit/{id}       409 while it runs, 422 if it failed, 200 with the verdict
-    GET  /api/health           whether Ollama and the model are up, and the queue
+    GET  /api/health           whether the model (Claude or Ollama) is up, and the queue
+    GET  /api/usage            what Claude has cost this month and today (needs the key)
 
 The same contract as the OCR platform's `/api/audit` (D:\\ocr-platform, docs/API.md).
 """
@@ -29,7 +30,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from idf import access, fetch, jobs, location, ocr, settings
+from idf import access, fetch, jobs, location, ocr, settings, usage
 from idf.audit import answer_body, authenticity_on
 from idf.package import BadPackage, Evidence, parse
 
@@ -268,7 +269,16 @@ def demo_reset(request: Request) -> dict[str, bool]:
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
-    """Whether the vision model is up, and how many audits wait. No key, no audit data."""
+    """Whether the vision model is up, and how many audits wait. No key, no audit data.
+    `ollama` is kept for callers that read it: the model's state, whichever provider."""
     vlm = ocr.vlm_health()
-    return {"ollama": "up" if vlm["up"] else "down", "model": vlm["model"],
-            "model_present": vlm["model_present"], "queue": jobs.counts()}
+    return {"provider": vlm.get("provider", ocr.provider()), "ollama": "up" if vlm["up"] else "down",
+            "model": vlm["model"], "model_present": vlm["model_present"], "queue": jobs.counts()}
+
+
+@app.get("/api/usage")
+def usage_report(request: Request) -> dict[str, Any]:
+    """What Claude has cost: this month, today, the budget left, the last audits.
+    Needs the API key, like a verdict."""
+    access.require(request)
+    return usage.report()

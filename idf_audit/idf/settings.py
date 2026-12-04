@@ -31,6 +31,13 @@ def number(key: str, default: int) -> int:
         return default
 
 
+def decimal(key: str, default: float) -> float:
+    try:
+        return float(value(key).strip() or default)
+    except ValueError:
+        return default
+
+
 VAR = Path(value("IDF_DATA_DIR") or (ROOT / "var"))
 UPLOADS = VAR / "uploads"        # one folder per audit: package.json and the evidence files
 AUDITS = VAR / "audits"          # one verdict per audit, <audit_id>.json

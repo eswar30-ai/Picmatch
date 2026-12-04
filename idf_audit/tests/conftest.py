@@ -13,6 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))      # tests import eac
 
 os.environ["IDF_DATA_DIR"] = tempfile.mkdtemp(prefix="idf_audit_tests_")
 os.environ["OPEN_AUDIT_API"] = "false"
+os.environ["WEB_PHOTO_CHECK"] = "false"        # never Google: tests turn it on with a fake
+os.environ["AI_PROVIDER"] = "ollama"          # never Claude: no test spends money
+os.environ["ANTHROPIC_MONTHLY_BUDGET_USD"] = "10"
 os.environ["IDF_AUDIT_API_KEYS"] = "test-key"
 os.environ["IDF_POST_CALLBACK"] = "false"
 os.environ["IDF_BASE_URL"] = "http://192.168.214.23:4000"
