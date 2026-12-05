@@ -138,3 +138,6 @@ picmatch/
 
 # Nested virtual environment
 .ven/
+
+# Browser test snapshots (Playwright MCP)
+.playwright-mcp/
