@@ -91,6 +91,79 @@ def test_the_dashboard_lists_each_audit_with_its_outcome_and_cost(client):
     assert body["usage"]["this_month"]["cost_usd"] == 0.0012
 
 
+@pytest.fixture
+def browser(client, monkeypatch):
+    """The dashboard as a browser sees it: no API key, a fresh limit on wrong passwords."""
+    from idf import access, login
+    monkeypatch.setattr(login, "attempts", access.Window(lambda: login.MAX_FAILURES, 60))
+    client.headers.pop("X-API-Key", None)
+    return client
+
+
+def test_signing_in_with_the_password_opens_the_dashboard_and_signing_out_closes_it(browser):
+    assert browser.get("/api/dashboard").status_code == 401
+    assert browser.post("/api/dashboard/login", json={"password": "wrong"}).status_code == 401
+    assert browser.get("/api/dashboard").status_code == 401
+
+    signed = browser.post("/api/dashboard/login", json={"password": "test-password"})
+    assert signed.status_code == 200 and signed.json() == {"signed_in": True, "hours": 12}
+    cookie = signed.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "samesite=strict" in cookie and "max-age=43200" in cookie
+    assert browser.get("/api/dashboard").status_code == 200
+
+    assert browser.post("/api/dashboard/logout").status_code == 200
+    assert browser.get("/api/dashboard").status_code == 401
+
+
+def test_open_audit_api_does_not_open_the_dashboard(browser, monkeypatch):
+    monkeypatch.setenv("OPEN_AUDIT_API", "true")
+    assert browser.get("/api/dashboard").status_code == 401
+
+
+def test_an_api_key_still_reads_the_dashboard_data(client):
+    assert client.get("/api/dashboard").status_code == 200
+
+
+def test_a_forged_or_expired_or_old_password_session_is_refused(monkeypatch):
+    from idf import login
+    token = login.issue()
+    assert login.valid(token)
+    expires, _, signature = token.partition(".")
+    assert not login.valid(f"{int(expires) + 3600}.{signature}")          # expiry moved: signature no longer fits
+    assert not login.valid(login.issue(now=time.time() - 13 * 3600))      # past its 12 hours
+    assert not login.valid("garbage") and not login.valid("") and not login.valid(None)
+    monkeypatch.setenv("DASHBOARD_PASSWORD", "a-new-password")
+    assert not login.valid(token)                                         # a new password signs everyone out
+
+
+def test_wrong_passwords_are_limited(browser):
+    from idf import login
+    for _ in range(login.MAX_FAILURES):
+        assert browser.post("/api/dashboard/login", json={"password": "guess"}).status_code == 401
+    blocked = browser.post("/api/dashboard/login", json={"password": "test-password"})
+    assert blocked.status_code == 429 and "Retry-After" in blocked.headers
+
+
+def test_without_a_password_set_nobody_can_sign_in(browser, monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PASSWORD", "")
+    refused = browser.post("/api/dashboard/login", json={"password": ""})
+    assert refused.status_code == 503 and "DASHBOARD_PASSWORD" in refused.json()["detail"]
+    assert browser.post("/api/dashboard/login", content=b"not json").status_code == 503
+
+
+def test_a_malformed_sign_in_is_a_wrong_password(browser):
+    assert browser.post("/api/dashboard/login", content=b"not json",
+                        headers={"Content-Type": "application/json"}).status_code == 401
+    assert browser.post("/api/dashboard/login", json={"password": 12345}).status_code == 401
+
+
+def test_the_dashboard_fonts_are_served_and_nothing_else_is(browser):
+    font = browser.get("/dashboard/fonts/Manrope-latin.woff2")
+    assert font.status_code == 200 and font.headers["content-type"] == "font/woff2" and font.content[:4] == b"wOF2"
+    assert browser.get("/dashboard/fonts/LICENSE.md").status_code == 404
+    assert browser.get("/dashboard/fonts/..%2Fapp.py").status_code == 404
+
+
 def test_no_audits_is_an_empty_dashboard_not_an_error(client):
     body = client.get("/api/dashboard").json()
     assert body["totals"]["received"] == 0 and body["audits"] == [] and body["totals"]["average_score"] is None
