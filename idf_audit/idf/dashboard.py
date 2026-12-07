@@ -59,7 +59,8 @@ def _jobs() -> list[dict[str, Any]]:
     with jobs.JOBS_LOCK:
         for job_id, job in jobs.JOBS.items():
             found[job_id] = dict(job)
-    return sorted(found.values(), key=lambda j: j.get("queued_at") or 0, reverse=True)
+    # Newest first; the id (which starts with the second it arrived) breaks a tie.
+    return sorted(found.values(), key=lambda j: (j.get("queued_at") or 0, j["job_id"]), reverse=True)
 
 
 def _state(job: dict[str, Any], verdict: dict[str, Any] | None) -> str:
