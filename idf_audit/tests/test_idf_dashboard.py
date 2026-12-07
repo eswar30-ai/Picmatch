@@ -25,7 +25,9 @@ def client(monkeypatch, tmp_path):
 
 
 def job(settings, job_id, state, **extra):
-    now = time.time()
+    # Each job arrives a minute after the one before, by its number: an
+    # unambiguous order, whatever the clock's resolution.
+    now = time.time() - 3600 + 60 * (int(job_id[:10]) % 1000)
     record = {"job_id": job_id, "state": state, "files": 2, "message": "m", "queued_at": now - 60,
               "started_at": now - 50, "finished_at": now - 20, **extra}
     (settings.JOBS / f"{job_id}.json").write_text(json.dumps(record), encoding="utf-8")
