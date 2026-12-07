@@ -6,6 +6,8 @@
     GET  /api/audit/{id}       409 while it runs, 422 if it failed, 200 with the verdict
     GET  /api/health           whether the model (Claude or Ollama) is up, and the queue
     GET  /api/usage            what Claude has cost this month and today (needs the key)
+    GET  /dashboard            a page showing the audits, their outcomes and the spending;
+                               its data comes from GET /api/dashboard (needs the key)
 
 The same contract as the OCR platform's `/api/audit` (D:\\ocr-platform, docs/API.md).
 """
@@ -282,3 +284,23 @@ def usage_report(request: Request) -> dict[str, Any]:
     Needs the API key, like a verdict."""
     access.require(request)
     return usage.report()
+
+
+DASHBOARD_PAGE = Path(__file__).with_name("dashboard.html")
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard_page() -> HTMLResponse:
+    """The page for watching the service: the audits received, their state and
+    findings, the queue, and the Claude and Google spending. The page itself
+    holds no data; it asks /api/dashboard, with the API key."""
+    return HTMLResponse(DASHBOARD_PAGE.read_text(encoding="utf-8"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/dashboard", include_in_schema=False)
+def dashboard_data(request: Request) -> dict[str, Any]:
+    """Everything the dashboard shows (idf/dashboard.py). Needs the API key."""
+    access.require(request)
+    from idf import dashboard
+
+    return dashboard.overview()

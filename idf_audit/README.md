@@ -41,6 +41,8 @@ New-NetFirewallRule -DisplayName "IDF audit 5008" -Direction Inbound -Protocol T
 | `POST /api/audit` | multipart: `package` (the `ai-package` JSON as a string) and `file_<id>` per evidence item, or the file's path in the package's `url` and it is fetched from `IDF_BASE_URL`. `202 {"audit_id", "state"}` |
 | `GET /api/audit/{audit_id}` | `409` while it runs (ask again after `Retry-After`), `422` if it failed, `200` with the verdict |
 | `GET /api/health` | Whether Ollama and the model are up, and how many audits wait. No key, no audit data |
+| `GET /api/usage` | What Claude and Google have cost this month and today, against their budgets. Needs the key |
+| `GET /dashboard` | A page for watching the service in a browser: audits received, their outcome and findings, the queue, and the Claude and Google spending. It asks for one of the `IDF_AUDIT_API_KEYS` and refreshes every 15 seconds (data from `GET /api/dashboard`) |
 
 The verdict: `status`, `score`, `comments`, `checks` (four, by `check_type`),
 and per file `ai_status` and `ai_note`, with the detail behind them. GPS is

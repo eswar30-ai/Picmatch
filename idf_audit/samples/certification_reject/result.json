@@ -1,0 +1,151 @@
+{
+  "target_type": "certification",
+  "application_id": 9102,
+  "number": "APP-CERT-SAMPLE-REJECT",
+  "status": "rejected",
+  "score": 30,
+  "comments": "1 of 2 evidence file(s) show what they were uploaded for; contradicted on evidence_review, image_location_validation, detail_evidence_match: rejected.",
+  "checks": [
+    {
+      "check_type": "evidence_review",
+      "status": "rejected",
+      "score": 49,
+      "details": "1 of 2 files show their requirement (PA Promotion Signage); Safe Exercise Area does not: The photo shows a parking garage with parked cars between painted lines under a 'P PARKING' sign, not an area for people to exercise."
+    },
+    {
+      "check_type": "image_location_validation",
+      "status": "rejected",
+      "score": 52,
+      "details": "Safe Exercise Area: the file's GPS is 504289 m from the declared position: not the declared place; taken 2 day(s) before submission (the file); PA Promotion Signage: the file's GPS is 18 m from the declared position: they agree; taken 1 day(s) before submission (the file)",
+      "counted": true
+    },
+    {
+      "check_type": "detail_evidence_match",
+      "status": "rejected",
+      "score": 50,
+      "details": "the name \"Example Digital Campus\" is printed on file(s) 72; 1 of 4 \"Yes\" answers are backed by a file that shows it; Q1 \"Are designated areas available for exercise, such as converted spaces or an on-s\" is contradicted by file(s) 71; no file is about: Q3, Q8"
+    },
+    {
+      "check_type": "overall",
+      "status": "rejected",
+      "score": 30,
+      "details": "The evidence contradicts the application (evidence_review, image_location_validation, detail_evidence_match); recommended for rejection, a person to confirm"
+    }
+  ],
+  "evidence": [
+    {
+      "id": 71,
+      "title": "Safe Exercise Area",
+      "kind": "photo",
+      "name": "exercise_area.jpg",
+      "ai_status": "rejected",
+      "ai_note": "Does not show it: The photo shows a parking garage with parked cars between painted lines under a 'P PARKING' sign, not an area for people to exercise. Location: the file's GPS is 504289 m from the declared position: not the declared place; taken 2 day(s) before submission (the file)",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "rejected",
+      "score": 5,
+      "shows": "no",
+      "confidence": 0.95,
+      "reason": "The photo shows a parking garage with parked cars between painted lines under a 'P PARKING' sign, not an area for people to exercise.",
+      "description": "The image shows a row of stylized cars parked in marked bays in a basement parking area labeled 'P PARKING, BASEMENT LEVEL 2'. No people are shown exercising.",
+      "text": [
+        "P",
+        "PARKING",
+        "BASEMENT LEVEL 2"
+      ],
+      "stamp": null,
+      "location": {
+        "declared": [
+          17.4435,
+          78.3772
+        ],
+        "in_file": [
+          12.9716,
+          77.5946
+        ],
+        "distance_m": 504289,
+        "taken_at": "2026-12-03 18:12:44",
+        "captured_at": "2026-12-05 11:00:00",
+        "source": "camera",
+        "status": "rejected",
+        "score": 10,
+        "details": "the file's GPS is 504289 m from the declared position: not the declared place; taken 2 day(s) before submission (the file)",
+        "days_before_submission": 1.7
+      },
+      "online": null
+    },
+    {
+      "id": 72,
+      "title": "PA Promotion Signage",
+      "kind": "photo",
+      "name": "stairs_poster.jpg",
+      "ai_status": "approved",
+      "ai_note": "The photo shows an orange poster reading 'TAKE THE STAIRS!' and 'WALK 10,000 STEPS A DAY', which is physical activity promotion signage matching the claim, though the poster is a graphic with a staircase illustration rather than a real photo of a worksite.",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "approved",
+      "score": 93,
+      "shows": "yes",
+      "confidence": 0.93,
+      "reason": "The photo shows an orange poster reading 'TAKE THE STAIRS!' and 'WALK 10,000 STEPS A DAY', which is physical activity promotion signage matching the claim, though the poster is a graphic with a staircase illustration rather than a real photo of a worksite.",
+      "description": "A rectangular orange poster with black border promotes taking the stairs and walking 10,000 steps a day, alongside an illustrated staircase with a brown handrail. No people are visible.",
+      "text": [
+        "TAKE THE",
+        "STAIRS!",
+        "WALK 10,000",
+        "STEPS A DAY",
+        "Example Digital Campus"
+      ],
+      "stamp": null,
+      "location": {
+        "declared": [
+          17.4435,
+          78.3772
+        ],
+        "in_file": [
+          17.443364,
+          78.377294
+        ],
+        "distance_m": 18,
+        "taken_at": "2026-12-04 09:46:52",
+        "captured_at": "2026-12-05 11:00:00",
+        "source": "camera",
+        "status": "approved",
+        "score": 95,
+        "details": "the file's GPS is 18 m from the declared position: they agree; taken 1 day(s) before submission (the file)",
+        "days_before_submission": 1.1
+      },
+      "online": null
+    }
+  ],
+  "claims": [
+    {
+      "question_id": 1,
+      "question": "Are designated areas available for exercise, such as converted spaces or an on-site gym within the premises?",
+      "evidence": [
+        71
+      ],
+      "outcome": "contradicted"
+    },
+    {
+      "question_id": 3,
+      "question": "Is active infrastructure in place: walking trails or paths, well-lit accessible stairwells, bicycle parking?",
+      "evidence": [],
+      "outcome": "unchecked"
+    },
+    {
+      "question_id": 7,
+      "question": "Are periodic physical activity information resources, sessions or messages provided (posters, signage, emails)?",
+      "evidence": [
+        72
+      ],
+      "outcome": "supported"
+    },
+    {
+      "question_id": 8,
+      "question": "Is there access to online or offline PA / fitness classes (concessions for classes or memberships)?",
+      "evidence": [],
+      "outcome": "unchecked"
+    }
+  ]
+}

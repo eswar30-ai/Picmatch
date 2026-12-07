@@ -1,0 +1,65 @@
+{
+ "success": true,
+ "message": "OK",
+ "data": {
+  "target_type": "program",
+  "program_id": 9201,
+  "program_no": "PRG-SAMPLE-ACCEPT",
+  "program_name": "Annual Corporate Fitness Drive 2026",
+  "title": "Annual Corporate Fitness Drive 2026",
+  "program_type": "Activity Drive",
+  "description": "A 3-day workplace wellness initiative with track fitness drills, active posture clinics, and sports challenges to encourage daily physical activity.",
+  "organization": {
+   "entity_name": "Example Health Alliance",
+   "organization_type": "Institution"
+  },
+  "venue": {
+   "venue_name": "Example Stadium Athletics Complex",
+   "city": "Hyderabad",
+   "region": "Telangana",
+   "country": "India",
+   "pincode": "500032",
+   "full_address": "Example Stadium Athletics Complex, Old Highway Road, Hyderabad, Telangana, India, 500032"
+  },
+  "dates": {
+   "start_date": "2026-11-20",
+   "end_date": "2026-11-22"
+  },
+  "schedule": [
+   {
+    "time": "06:30 AM",
+    "title": "Morning Aerobics & Group Stretching on Grounds"
+   },
+   {
+    "time": "08:00 AM",
+    "title": "5K Walkathon & Cycling Sprint"
+   },
+   {
+    "time": "11:00 AM",
+    "title": "Desk Ergonomics & Active Posture Masterclass"
+   },
+   {
+    "time": "04:00 PM",
+    "title": "Inter-Corporate Badminton & Table Tennis Tournament"
+   }
+  ],
+  "evidence_materials": [
+   {
+    "id": 1,
+    "name": "event_banner.jpg",
+    "mime_type": "image/jpeg",
+    "url": "/uploads/evidence/event_banner.jpg"
+   },
+   {
+    "id": 2,
+    "name": "morning_aerobics.jpg",
+    "mime_type": "image/jpeg",
+    "url": "/uploads/evidence/morning_aerobics.jpg"
+   }
+  ],
+  "submitted_at": "2026-12-05 11:00:00",
+  "ai_validation_context": {
+   "callback_url": "http://localhost:4000/api/programs/9201/ai-validation"
+  }
+ }
+}

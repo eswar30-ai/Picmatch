@@ -1,0 +1,57 @@
+{
+ "success": true,
+ "message": "OK",
+ "data": {
+  "target_type": "program",
+  "program_id": 9202,
+  "program_no": "PRG-SAMPLE-REJECT",
+  "program_name": "Inter-School Yoga Week 2026",
+  "title": "Inter-School Yoga Week 2026",
+  "program_type": "Activity Drive",
+  "description": "A week of morning yoga sessions for students of five partner schools, led by certified instructors on the school grounds.",
+  "organization": {
+   "entity_name": "Example Schools Council",
+   "organization_type": "Institution"
+  },
+  "venue": {
+   "venue_name": "Example Public School Grounds",
+   "city": "Hyderabad",
+   "region": "Telangana",
+   "country": "India",
+   "pincode": "500034",
+   "full_address": "Example Public School Grounds, Banjara Hills, Hyderabad, Telangana, India, 500034"
+  },
+  "dates": {
+   "start_date": "2026-11-24",
+   "end_date": "2026-11-28"
+  },
+  "schedule": [
+   {
+    "time": "06:30 AM",
+    "title": "Sun Salutation for Beginners"
+   },
+   {
+    "time": "07:30 AM",
+    "title": "Breathing and Balance"
+   }
+  ],
+  "evidence_materials": [
+   {
+    "id": 1,
+    "name": "yoga_session.jpg",
+    "mime_type": "image/jpeg",
+    "url": "/uploads/evidence/yoga_session.jpg"
+   },
+   {
+    "id": 2,
+    "name": "school_grounds.jpg",
+    "mime_type": "image/jpeg",
+    "url": "/uploads/evidence/school_grounds.jpg"
+   }
+  ],
+  "submitted_at": "2026-12-05 11:00:00",
+  "ai_validation_context": {
+   "callback_url": "http://localhost:4000/api/programs/9202/ai-validation"
+  }
+ }
+}
