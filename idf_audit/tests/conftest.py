@@ -17,5 +17,6 @@ os.environ["WEB_PHOTO_CHECK"] = "false"        # never Google: tests turn it on 
 os.environ["AI_PROVIDER"] = "ollama"          # never Claude: no test spends money
 os.environ["ANTHROPIC_MONTHLY_BUDGET_USD"] = "10"
 os.environ["IDF_AUDIT_API_KEYS"] = "test-key"
+os.environ["DASHBOARD_PASSWORD"] = "test-password"   # never this machine's .env password
 os.environ["IDF_POST_CALLBACK"] = "false"
 os.environ["IDF_BASE_URL"] = "http://192.168.214.23:4000"

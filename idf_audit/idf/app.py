@@ -7,7 +7,8 @@
     GET  /api/health           whether the model (Claude or Ollama) is up, and the queue
     GET  /api/usage            what Claude has cost this month and today (needs the key)
     GET  /dashboard            a page showing the audits, their outcomes and the spending;
-                               its data comes from GET /api/dashboard (needs the key)
+                               its data comes from GET /api/dashboard, after signing in with
+                               DASHBOARD_PASSWORD (POST /api/dashboard/login), or with the key
 
 The same contract as the OCR platform's `/api/audit` (D:\\ocr-platform, docs/API.md).
 """
@@ -32,7 +33,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from idf import access, fetch, jobs, location, ocr, settings, usage
+from idf import access, fetch, jobs, location, login, ocr, settings, usage
 from idf.audit import answer_body, authenticity_on
 from idf.package import BadPackage, Evidence, parse
 
@@ -287,6 +288,19 @@ def usage_report(request: Request) -> dict[str, Any]:
 
 
 DASHBOARD_PAGE = Path(__file__).with_name("dashboard.html")
+FONTS = Path(__file__).with_name("static") / "fonts"
+#: The only files /dashboard/fonts serves (SIL Open Font License; see static/fonts/LICENSE.md).
+FONT_FILES = ("Manrope-latin.woff2", "Manrope-latin-ext.woff2",
+              "InstrumentSerif-latin.woff2", "InstrumentSerif-latin-ext.woff2")
+
+
+@app.get("/dashboard/fonts/{name}", include_in_schema=False)
+def dashboard_font(name: str) -> Response:
+    """The dashboard's typefaces, served from here so the page needs no internet."""
+    if name not in FONT_FILES or not (FONTS / name).is_file():
+        raise HTTPException(404, "Not Found")
+    return Response((FONTS / name).read_bytes(), media_type="font/woff2",
+                    headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @app.get("/dashboard", include_in_schema=False)
@@ -299,8 +313,42 @@ def dashboard_page() -> HTMLResponse:
 
 @app.get("/api/dashboard", include_in_schema=False)
 def dashboard_data(request: Request) -> dict[str, Any]:
-    """Everything the dashboard shows (idf/dashboard.py). Needs the API key."""
-    access.require(request)
+    """Everything the dashboard shows (idf/dashboard.py). Needs a signed-in
+    session (the dashboard password) or an API key - even with OPEN_AUDIT_API
+    on, which opens the audit API to IDF, not the dashboard."""
+    if not (login.signed_in(request) or access.has_key(request)):
+        raise HTTPException(401, "Sign in to the dashboard.")
     from idf import dashboard
 
     return dashboard.overview()
+
+
+@app.post("/api/dashboard/login", include_in_schema=False)
+async def dashboard_login(request: Request) -> JSONResponse:
+    """The dashboard password, as JSON `{"password": "..."}`: a session cookie
+    when it is right; 401 when not; 429 after too many wrong ones."""
+    if not login.configured():
+        raise HTTPException(503, "No dashboard password is set: add DASHBOARD_PASSWORD to .env and restart.")
+    caller = access.client_key(request)
+    wait = login.attempts.blocked_for(caller)
+    if wait:
+        raise HTTPException(429, f"Too many wrong passwords. Try again in {wait}s.", headers={"Retry-After": str(wait)})
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    supplied = body.get("password") if isinstance(body, dict) else None
+    if not isinstance(supplied, str) or not login.check(supplied):
+        login.attempts.record(caller)
+        raise HTTPException(401, "That password is not right.")
+    reply = JSONResponse({"signed_in": True, "hours": login.hours()})
+    reply.set_cookie(login.COOKIE, login.issue(), max_age=login.hours() * 3600, httponly=True, samesite="strict",
+                     secure=request.url.scheme == "https", path="/")
+    return reply
+
+
+@app.post("/api/dashboard/logout", include_in_schema=False)
+def dashboard_logout() -> JSONResponse:
+    reply = JSONResponse({"signed_in": False})
+    reply.delete_cookie(login.COOKIE, path="/", httponly=True, samesite="strict")
+    return reply
