@@ -1,0 +1,226 @@
+{
+  "target_type": "certification",
+  "application_id": 9101,
+  "number": "APP-CERT-SAMPLE-ACCEPT",
+  "status": "approved",
+  "score": 95,
+  "comments": "4 of 4 evidence file(s) show what they were uploaded for; every check passed.",
+  "checks": [
+    {
+      "check_type": "evidence_review",
+      "status": "approved",
+      "score": 91,
+      "details": "4 of 4 files show their requirement (Safe Exercise Area, PA Promotion Signage, Sports / Fitness Facilities, PA Policy Document)"
+    },
+    {
+      "check_type": "image_location_validation",
+      "status": "approved",
+      "score": 95,
+      "details": "Safe Exercise Area: the file's GPS is 14 m from the declared position: they agree; taken 1 day(s) before submission (the file); PA Promotion Signage: the file's GPS is 18 m from the declared position: they agree; taken 1 day(s) before submission (the file); Sports / Fitness Facilities: the file's GPS is 27 m from the declared position: they agree; taken 1 day(s) before submission (the file)",
+      "counted": true
+    },
+    {
+      "check_type": "detail_evidence_match",
+      "status": "approved",
+      "score": 100,
+      "details": "the name \"Example Digital Campus\" is printed on file(s) 62, 64; 3 of 4 \"Yes\" answers are backed by a file that shows it; no file is about: Q3"
+    },
+    {
+      "check_type": "overall",
+      "status": "approved",
+      "score": 95,
+      "details": "Every check passed; recommended for approval at manual review"
+    }
+  ],
+  "evidence": [
+    {
+      "id": 61,
+      "title": "Safe Exercise Area",
+      "kind": "photo",
+      "name": "fitness_center.jpg",
+      "ai_status": "approved",
+      "ai_note": "The photo shows a room labeled FITNESS CENTER with treadmills, dumbbell racks, and benches, which matches a safe exercise area.",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "approved",
+      "score": 85,
+      "shows": "yes",
+      "confidence": 0.85,
+      "reason": "The photo shows a room labeled FITNESS CENTER with treadmills, dumbbell racks, and benches, which matches a safe exercise area.",
+      "description": "A fitness center with three treadmills, two dumbbell racks, and two green benches under ceiling lights. A stick figure stands near the right wall with arms raised, and no people are clearly exercising on the equipment.",
+      "text": [
+        "FITNESS CENTER"
+      ],
+      "stamp": null,
+      "location": {
+        "declared": [
+          17.4435,
+          78.3772
+        ],
+        "in_file": [
+          17.443608,
+          78.377125
+        ],
+        "distance_m": 14,
+        "taken_at": "2026-12-04 09:41:07",
+        "captured_at": "2026-12-05 11:00:00",
+        "source": "camera",
+        "status": "approved",
+        "score": 95,
+        "details": "the file's GPS is 14 m from the declared position: they agree; taken 1 day(s) before submission (the file)",
+        "days_before_submission": 1.1
+      },
+      "online": null
+    },
+    {
+      "id": 62,
+      "title": "PA Promotion Signage",
+      "kind": "photo",
+      "name": "stairs_poster.jpg",
+      "ai_status": "approved",
+      "ai_note": "The photo shows an orange poster reading 'TAKE THE STAIRS!' and 'WALK 10,000 STEPS A DAY', which is physical activity promotion signage, matching the claim's requirement.",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "approved",
+      "score": 93,
+      "shows": "yes",
+      "confidence": 0.93,
+      "reason": "The photo shows an orange poster reading 'TAKE THE STAIRS!' and 'WALK 10,000 STEPS A DAY', which is physical activity promotion signage, matching the claim's requirement.",
+      "description": "A rendered graphic of an orange poster promoting stair use and walking 10,000 steps a day, beside a drawn staircase with a diagonal line over the steps. No people are shown.",
+      "text": [
+        "TAKE THE",
+        "STAIRS!",
+        "WALK 10,000",
+        "STEPS A DAY",
+        "Example Digital Campus"
+      ],
+      "stamp": null,
+      "location": {
+        "declared": [
+          17.4435,
+          78.3772
+        ],
+        "in_file": [
+          17.443364,
+          78.377294
+        ],
+        "distance_m": 18,
+        "taken_at": "2026-12-04 09:46:52",
+        "captured_at": "2026-12-05 11:00:00",
+        "source": "camera",
+        "status": "approved",
+        "score": 95,
+        "details": "the file's GPS is 18 m from the declared position: they agree; taken 1 day(s) before submission (the file)",
+        "days_before_submission": 1.1
+      },
+      "online": null
+    },
+    {
+      "id": 63,
+      "title": "Sports / Fitness Facilities",
+      "kind": "photo",
+      "name": "badminton_court.jpg",
+      "ai_status": "approved",
+      "ai_note": "The image is a diagram of a badminton court with the printed title 'INDOOR BADMINTON COURT', showing a court with a net and service lines, which matches the claimed sports facility.",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "approved",
+      "score": 90,
+      "shows": "yes",
+      "confidence": 0.9,
+      "reason": "The image is a diagram of a badminton court with the printed title 'INDOOR BADMINTON COURT', showing a court with a net and service lines, which matches the claimed sports facility.",
+      "description": "A stylized illustration of a badminton court with a net, boundary and service lines, and two stick figures, one standing at the far end and one in the near half with arms raised. The figures appear to be playing or positioned on the court.",
+      "text": [
+        "INDOOR BADMINTON COURT"
+      ],
+      "stamp": null,
+      "location": {
+        "declared": [
+          17.4435,
+          78.3772
+        ],
+        "in_file": [
+          17.443681,
+          78.377369
+        ],
+        "distance_m": 27,
+        "taken_at": "2026-12-04 09:55:20",
+        "captured_at": "2026-12-05 11:00:00",
+        "source": "camera",
+        "status": "approved",
+        "score": 95,
+        "details": "the file's GPS is 27 m from the declared position: they agree; taken 1 day(s) before submission (the file)",
+        "days_before_submission": 1.0
+      },
+      "online": null
+    },
+    {
+      "id": 64,
+      "title": "PA Policy Document",
+      "kind": "document",
+      "name": "active_workplace_policy_2026.pdf",
+      "ai_status": "approved",
+      "ai_note": "The document is titled 'Active Workplace Policy 2026', is approved by the Managing Director, and is a written policy that commits the institution to physical activity through facilities access, activity breaks, and promotion measures.",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "approved",
+      "score": 95,
+      "shows": "yes",
+      "confidence": 0.95,
+      "reason": "The document is titled 'Active Workplace Policy 2026', is approved by the Managing Director, and is a written policy that commits the institution to physical activity through facilities access, activity breaks, and promotion measures.",
+      "description": "A written workplace policy from Example Digital Campus, approved by the Managing Director on 1 April 2026, that promotes physical activity for employees through facility access, five-minute activity breaks, walking meetings, stair promotion, and an annual sports week.",
+      "text": [
+        "EXAMPLE DIGITAL CAMPUS",
+        "Active Workplace Policy 2026",
+        "1. Purpose",
+        "This policy commits Example Digital Campus to a workplace where",
+        "every employee can be physically active during the working day.",
+        "2.Facilities",
+        "The on-site Fitness Center, the indoor badminton court and the",
+        "stairwells are open to all employees from 6:00 AM to 9:00 PM.",
+        "3. Activity breaks",
+        "Teams take a five-minute activity break every working hour and",
+        "are encouraged to hold walking meetings.",
+        "4.Promotion",
+        "Posters and signage at lifts and stairs promote taking the stairs.",
+        "The Wellness Team runs an annual sports week for employees.",
+        "Approved by the Managing Director, 1 April 2026"
+      ],
+      "stamp": null,
+      "location": null,
+      "online": null
+    }
+  ],
+  "claims": [
+    {
+      "question_id": 1,
+      "question": "Are designated areas available for exercise, such as converted spaces or an on-site gym within the premises?",
+      "evidence": [
+        61
+      ],
+      "outcome": "supported"
+    },
+    {
+      "question_id": 3,
+      "question": "Is active infrastructure in place: walking trails or paths, well-lit accessible stairwells, bicycle parking?",
+      "evidence": [],
+      "outcome": "unchecked"
+    },
+    {
+      "question_id": 7,
+      "question": "Are periodic physical activity information resources, sessions or messages provided (posters, signage, emails)?",
+      "evidence": [
+        62
+      ],
+      "outcome": "supported"
+    },
+    {
+      "question_id": 8,
+      "question": "Is there access to online or offline PA / fitness classes (concessions for classes or memberships)?",
+      "evidence": [
+        63
+      ],
+      "outcome": "supported"
+    }
+  ]
+}

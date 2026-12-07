@@ -1,0 +1,95 @@
+{
+  "target_type": "program",
+  "program_id": 9202,
+  "number": "PRG-SAMPLE-REJECT",
+  "status": "rejected",
+  "score": 30,
+  "comments": "0 of 2 evidence file(s) show what they were uploaded for; contradicted on supporting_materials; not confirmed on program_details_match: rejected.",
+  "checks": [
+    {
+      "check_type": "supporting_materials",
+      "status": "rejected",
+      "score": 5,
+      "details": "0 of 2 files show the program; yoga_session.jpg does not: The photo shows a parking garage sign reading 'P PARKING' and 'BASEMENT LEVEL 2' above rows of parked cartoon cars, which contradicts the claim of a yoga week with morning sessions on school grounds.; school_grounds.jpg does not: The photo is a restaurant-style menu board listing food and drink prices, with no yoga sessions, students, instructors, school grounds, or any reference to the Inter-School Yoga Week program."
+    },
+    {
+      "check_type": "content_review",
+      "status": "approved",
+      "score": 85,
+      "details": "2 agenda item(s), 5 day(s) from 2026-11-24 to 2026-11-28, description of 20 words; checked by rule, not for substance"
+    },
+    {
+      "check_type": "program_details_match",
+      "status": "rejected",
+      "score": 40,
+      "details": "the title is not printed on any file; the venue is not named on any file; the dates do not appear on any file; the organiser is not named on any file - a photo need not carry text, so a person should look. Not confirmed either way; the score 40 is below 80, so rejected"
+    },
+    {
+      "check_type": "overall",
+      "status": "rejected",
+      "score": 30,
+      "details": "The evidence contradicts the application (supporting_materials); recommended for rejection, a person to confirm"
+    }
+  ],
+  "evidence": [
+    {
+      "id": 1,
+      "title": "",
+      "kind": "photo",
+      "name": "yoga_session.jpg",
+      "ai_status": "rejected",
+      "ai_note": "Does not show it: The photo shows a parking garage sign reading 'P PARKING' and 'BASEMENT LEVEL 2' above rows of parked cartoon cars, which contradicts the claim of a yoga week with morning sessions on school grounds.",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "rejected",
+      "score": 7,
+      "shows": "no",
+      "confidence": 0.93,
+      "reason": "The photo shows a parking garage sign reading 'P PARKING' and 'BASEMENT LEVEL 2' above rows of parked cartoon cars, which contradicts the claim of a yoga week with morning sessions on school grounds.",
+      "description": "Illustrated cars are parked in marked bays beneath a 'P PARKING' sign for Basement Level 2 of a parking facility. No people or yoga activities are visible.",
+      "text": [
+        "P",
+        "PARKING",
+        "BASEMENT LEVEL 2"
+      ],
+      "stamp": null,
+      "location": null,
+      "online": null
+    },
+    {
+      "id": 2,
+      "title": "",
+      "kind": "photo",
+      "name": "school_grounds.jpg",
+      "ai_status": "rejected",
+      "ai_note": "Does not show it: The photo is a restaurant-style menu board listing food and drink prices, with no yoga sessions, students, instructors, school grounds, or any reference to the Inter-School Yoga Week program.",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "rejected",
+      "score": 3,
+      "shows": "no",
+      "confidence": 0.97,
+      "reason": "The photo is a restaurant-style menu board listing food and drink prices, with no yoga sessions, students, instructors, school grounds, or any reference to the Inter-School Yoga Week program.",
+      "description": "A dark chalkboard-style 'Today's Menu' sign in a brown frame lists six items with prices in rupees. No people are shown doing any activity.",
+      "text": [
+        "TODAY'S MENU",
+        "Chicken Biryani",
+        "Rs 320",
+        "Paneer Butter Masala",
+        "Rs 260",
+        "Masala Dosa",
+        "Rs 120",
+        "Veg Fried Rice",
+        "Rs 180",
+        "Gulab Jamun",
+        "Rs 90",
+        "Cold Coffee",
+        "Rs 110"
+      ],
+      "stamp": null,
+      "location": null,
+      "online": null
+    }
+  ],
+  "claims": []
+}

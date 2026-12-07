@@ -1,0 +1,129 @@
+{
+ "success": true,
+ "message": "OK",
+ "data": {
+  "target_type": "certification",
+  "application_id": 9102,
+  "application_no": "APP-CERT-SAMPLE-REJECT",
+  "application_type": "new",
+  "institution": {
+   "name": "Example Digital Campus",
+   "category_id": 1,
+   "category": "Workplace / Worksite / Office / Hospital",
+   "address": "Plot 22, Phase 2, Example Tech Park",
+   "country": "India",
+   "region": "Telangana",
+   "city": "Hyderabad",
+   "pincode": "500081",
+   "full_address": "Plot 22, Phase 2, Example Tech Park, Hyderabad, Telangana, India, 500081",
+   "latitude": 17.4437,
+   "longitude": 78.377,
+   "location_source": "pin",
+   "details": [
+    {
+     "key": "total_employees",
+     "label": "Total Employees",
+     "value": "3500"
+    },
+    {
+     "key": "has_gym",
+     "label": "On-site Gym / Fitness Room",
+     "value": "Yes - Onsite Fitness Center"
+    },
+    {
+     "key": "floors_in_building",
+     "label": "Number of Floors",
+     "value": "6"
+    }
+   ]
+  },
+  "questionnaire_answers": [
+   {
+    "question_id": 1,
+    "section": "Infrastructure / Amenities",
+    "question": "Are designated areas available for exercise, such as converted spaces or an on-site gym within the premises?",
+    "answer_type": "yes_no",
+    "answer": "Yes",
+    "raw": {
+     "bool": 1,
+     "number": null,
+     "text": null,
+     "option_id": null
+    }
+   },
+   {
+    "question_id": 3,
+    "section": "Infrastructure / Amenities",
+    "question": "Is active infrastructure in place: walking trails or paths, well-lit accessible stairwells, bicycle parking?",
+    "answer_type": "yes_no",
+    "answer": "Yes",
+    "raw": {
+     "bool": 1,
+     "number": null,
+     "text": null,
+     "option_id": null
+    }
+   },
+   {
+    "question_id": 7,
+    "section": "Organizational / Policy",
+    "question": "Are periodic physical activity information resources, sessions or messages provided (posters, signage, emails)?",
+    "answer_type": "yes_no",
+    "answer": "Yes",
+    "raw": {
+     "bool": 1,
+     "number": null,
+     "text": null,
+     "option_id": null
+    }
+   },
+   {
+    "question_id": 8,
+    "section": "Organizational / Policy",
+    "question": "Is there access to online or offline PA / fitness classes (concessions for classes or memberships)?",
+    "answer_type": "yes_no",
+    "answer": "Yes",
+    "raw": {
+     "bool": 1,
+     "number": null,
+     "text": null,
+     "option_id": null
+    }
+   }
+  ],
+  "evidence_files": [
+   {
+    "id": 71,
+    "requirement_id": 1,
+    "requirement_title": "Safe Exercise Area",
+    "kind": "photo",
+    "name": "exercise_area.jpg",
+    "mime_type": "image/jpeg",
+    "url": "/uploads/exercise_area.jpg",
+    "source": "camera",
+    "latitude": 17.4435,
+    "longitude": 78.3772,
+    "captured_at": "2026-12-05 11:00:00",
+    "requires_gps": true
+   },
+   {
+    "id": 72,
+    "requirement_id": 2,
+    "requirement_title": "PA Promotion Signage",
+    "kind": "photo",
+    "name": "stairs_poster.jpg",
+    "mime_type": "image/jpeg",
+    "url": "/uploads/stairs_poster.jpg",
+    "source": "camera",
+    "latitude": 17.4435,
+    "longitude": 78.3772,
+    "captured_at": "2026-12-05 11:00:00",
+    "requires_gps": true
+   }
+  ],
+  "submitted_at": "2026-12-05 11:00:00",
+  "ai_validation_context": {
+   "callback_url": "http://localhost:4000/api/certification/applications/9102/ai-validation"
+  }
+ }
+}

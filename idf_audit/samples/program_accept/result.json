@@ -1,0 +1,89 @@
+{
+  "target_type": "program",
+  "program_id": 9201,
+  "number": "PRG-SAMPLE-ACCEPT",
+  "status": "approved",
+  "score": 92,
+  "comments": "2 of 2 evidence file(s) show what they were uploaded for; every check passed.",
+  "checks": [
+    {
+      "check_type": "supporting_materials",
+      "status": "approved",
+      "score": 90,
+      "details": "2 of 2 files show the program (event_banner.jpg, morning_aerobics.jpg)"
+    },
+    {
+      "check_type": "content_review",
+      "status": "approved",
+      "score": 85,
+      "details": "4 agenda item(s), 3 day(s) from 2026-11-20 to 2026-11-22, description of 20 words; checked by rule, not for substance"
+    },
+    {
+      "check_type": "program_details_match",
+      "status": "approved",
+      "score": 100,
+      "details": "the title is printed on file(s) 1, 2; the venue is named on file(s) 1, 2; the dates appear on file(s) 1, 2; the organiser is named on file(s) 1, 2"
+    },
+    {
+      "check_type": "overall",
+      "status": "approved",
+      "score": 92,
+      "details": "Every check passed; recommended for approval at manual review"
+    }
+  ],
+  "evidence": [
+    {
+      "id": 1,
+      "title": "",
+      "kind": "photo",
+      "name": "event_banner.jpg",
+      "ai_status": "approved",
+      "ai_note": "The billboard on the running track displays the title 'ANNUAL CORPORATE FITNESS DRIVE 2026', the dates 20 - 22 NOV 2026, Example Stadium Athletics Complex, Hyderabad, and organiser Example Health Alliance, matching the claim.",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "approved",
+      "score": 90,
+      "shows": "yes",
+      "confidence": 0.9,
+      "reason": "The billboard on the running track displays the title 'ANNUAL CORPORATE FITNESS DRIVE 2026', the dates 20 - 22 NOV 2026, Example Stadium Athletics Complex, Hyderabad, and organiser Example Health Alliance, matching the claim.",
+      "description": "A illustrated billboard above a red running track shows the event details, with stick figures standing on the track in exercise-like poses. The image promotes the fitness drive rather than showing a real photographed event.",
+      "text": [
+        "ANNUAL CORPORATE",
+        "FITNESS DRIVE 2026",
+        "20 - 22 NOV 2026",
+        "Example Stadium Athletics Complex, Hyderabad",
+        "Organised by Example Health Alliance"
+      ],
+      "stamp": null,
+      "location": null,
+      "online": null
+    },
+    {
+      "id": 2,
+      "title": "",
+      "kind": "photo",
+      "name": "morning_aerobics.jpg",
+      "ai_status": "approved",
+      "ai_note": "The printed banner reads 'Annual Corporate Fitness Drive 2026' with 'Example Stadium Athletics Complex, Hyderabad' and 'Organised by Example Health Alliance', matching the claim's program, venue and organiser, and the figures are shown doing morning aerobics on a stadium track, which fits the act...",
+      "same_file_as": [],
+      "reused_from": null,
+      "status": "approved",
+      "score": 90,
+      "shows": "yes",
+      "confidence": 0.9,
+      "reason": "The printed banner reads 'Annual Corporate Fitness Drive 2026' with 'Example Stadium Athletics Complex, Hyderabad' and 'Organised by Example Health Alliance', matching the claim's program, venue and organiser, and the figures are shown doing morning aerobics on a stadium track, which fits the activity described.",
+      "description": "Stick figures in dark navy with arms raised stand on a green field beside a red running track, with a red figure in front; a banner announces the fitness drive and its morning aerobics session. The banner's date line reads Day 1, 20 Nov 2026, which covers only the first day of the claimed 20 to 22 November range.",
+      "text": [
+        "EXAMPLE STADIUM",
+        "ANNUAL CORPORATE FITNESS DRIVE 2026",
+        "DAY 1 - 20 NOV 2026 - 06:30 MORNING AEROBICS",
+        "Example Stadium Athletics Complex, Hyderabad",
+        "Organised by Example Health Alliance"
+      ],
+      "stamp": null,
+      "location": null,
+      "online": null
+    }
+  ],
+  "claims": []
+}
